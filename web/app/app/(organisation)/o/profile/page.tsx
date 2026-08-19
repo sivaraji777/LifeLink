@@ -244,7 +244,7 @@ export default function OrganisationProfilePage() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-2 py-3 text-sm text-muted-foreground">
-            <p>This action is irreversible. All of your drives, records, and credentials will be removed from Donor Sync database.</p>
+            <p>This action is irreversible. All of your drives, records, and credentials will be removed from LifeLink database.</p>
             <p>Please confirm you want to proceed with the deletion.</p>
           </div>
           <DialogFooter className="flex flex-col sm:flex-row gap-2">

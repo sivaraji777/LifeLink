@@ -84,7 +84,7 @@ export default function FeedbackForm() {
       if (res.ok) {
         toast({
           title: "🎉 Feedback Submitted",
-          description: "Thank you for helping us improve Donor Sync!",
+          description: "Thank you for helping us improve LifeLink!",
         });
         localStorage.setItem("feedback_last_submitted", Date.now().toString());
         setCooldown(true);

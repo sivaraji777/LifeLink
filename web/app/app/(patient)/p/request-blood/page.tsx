@@ -106,7 +106,14 @@ export default function RequestBloodPage() {
         cause: cause || null,
         targetHospitalId,
         targetHospitalName: hospitalObj?.h_name || "Unknown Hospital",
-        status: "open",
+        targetHospitalCity: hospitalObj?.h_city || "",
+        status: "matching",
+        matchedDonorId: null,
+        matchedDonorName: null,
+        donorResponse: null,
+        donorAcceptedAt: null,
+        hospitalConfirmedAt: null,
+        completedAt: null,
         createdAt: new Date(),
         appointmentDate: null,
       };
@@ -150,9 +157,12 @@ export default function RequestBloodPage() {
 
   const getStatusBadgeColor = (stat: string) => {
     switch (stat) {
-      case "accepted": return "bg-green-500 hover:bg-green-600";
+      case "accepted":
+      case "confirmed":
+      case "completed": return "bg-green-500 hover:bg-green-600";
+      case "matching": return "bg-yellow-500 hover:bg-yellow-600";
       case "rejected": return "bg-stone-500 hover:bg-stone-600";
-      default: return "bg-yellow-500 hover:bg-yellow-600";
+      default: return "bg-blue-500 hover:bg-blue-600";
     }
   };
 
@@ -212,7 +222,13 @@ export default function RequestBloodPage() {
                   {req.cause && <p className="text-sm italic">Reason: "{req.cause}"</p>}
                 </div>
 
-                {req.status === "accepted" && req.appointmentDate && (
+                {req.matchedDonorName && (
+                  <p className="text-sm text-green-700 dark:text-green-300">
+                    Donor matched: <span className="font-bold">{req.matchedDonorName}</span>
+                  </p>
+                )}
+
+                {(req.status === "accepted" || req.status === "confirmed" || req.status === "completed") && req.appointmentDate && (
                   <div className="bg-green-500/10 dark:bg-green-500/5 border border-green-500/20 rounded-xl p-4 flex items-center gap-3 shrink-0">
                     <CalendarDays className="h-8 w-8 text-green-500" />
                     <div>

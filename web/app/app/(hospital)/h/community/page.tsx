@@ -280,7 +280,7 @@ export default function CommunityPage() {
               <div className="border-b border-border/20 pb-3 space-y-1">
                 <p className="font-bold text-foreground">"Transfusion Success in Record Time"</p>
                 <p className="text-muted-foreground line-clamp-3">
-                  Thanks to Donor Sync alerts, city hospital matching routed O- blood within 18 minutes for an emergency bypass surgery.
+                  Thanks to LifeLink alerts, city hospital matching routed O- blood within 18 minutes for an emergency bypass surgery.
                 </p>
               </div>
               <div className="space-y-1">

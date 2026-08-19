@@ -75,9 +75,12 @@ export default function DashboardPage() {
 
   const getStatusBadgeColor = (stat: string) => {
     switch (stat) {
-      case "accepted": return "bg-green-500 hover:bg-green-600";
+      case "accepted":
+      case "confirmed":
+      case "completed": return "bg-green-500 hover:bg-green-600";
+      case "matching": return "bg-yellow-500 hover:bg-yellow-600";
       case "rejected": return "bg-stone-500 hover:bg-stone-600";
-      default: return "bg-yellow-500 hover:bg-yellow-600";
+      default: return "bg-blue-500 hover:bg-blue-600";
     }
   };
 
@@ -156,7 +159,13 @@ export default function DashboardPage() {
                     <span className="text-muted-foreground">Status</span>
                     <Badge className={getStatusBadgeColor(latestRequest.status)}>{latestRequest.status}</Badge>
                   </div>
-                  {latestRequest.status === "accepted" && latestRequest.appointmentDate && (
+                  {latestRequest.matchedDonorName && (
+                    <div className="flex justify-between items-center border-b border-border/30 pb-2">
+                      <span className="text-muted-foreground">Matched Donor</span>
+                      <span className="font-semibold text-green-600">{latestRequest.matchedDonorName}</span>
+                    </div>
+                  )}
+                  {(latestRequest.status === "accepted" || latestRequest.status === "confirmed" || latestRequest.status === "completed") && latestRequest.appointmentDate && (
                     <div className="flex justify-between items-center text-green-600 dark:text-green-400 font-bold bg-green-500/10 p-2 rounded-xl">
                       <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" /> Appointment:</span>
                       <span>{latestRequest.appointmentDate}</span>

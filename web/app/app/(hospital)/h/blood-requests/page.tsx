@@ -3,7 +3,7 @@
 
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import { useState, useEffect } from "react";
-import { collection, query, where, getDocs, updateDoc, doc } from "firebase/firestore";
+import { collection, query, where, getDocs, updateDoc, doc, runTransaction, Timestamp } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
 import { useUser } from "@/context/UserContext";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -129,12 +129,46 @@ export default function HospitalBloodRequestsPage() {
     }
   };
 
+  const updateEmergencyStatus = async (reqId: string, nextStatus: "confirmed" | "completed") => {
+    if (!db || !userId) return;
+    try {
+      setLoading(true);
+      const reqRef = doc(db, "patient-requests", reqId);
+      await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(reqRef);
+        if (!snapshot.exists()) throw new Error("Request no longer exists.");
+        const request = snapshot.data();
+        if (request.targetHospitalId !== userId || !request.matchedDonorId) {
+          throw new Error("This request has no verified donor for this hospital.");
+        }
+        if (nextStatus === "confirmed" && request.status !== "accepted") {
+          throw new Error("Only an accepted donor request can be confirmed.");
+        }
+        if (nextStatus === "completed" && request.status !== "confirmed") {
+          throw new Error("Confirm the donation before completing the request.");
+        }
+        transaction.update(reqRef, {
+          status: nextStatus,
+          ...(nextStatus === "confirmed" ? { hospitalConfirmedAt: Timestamp.now() } : { completedAt: Timestamp.now() }),
+        });
+      });
+      setRequests((prev) => prev.map((request) => request.id === reqId ? { ...request, status: nextStatus } : request));
+      toast({ title: nextStatus === "confirmed" ? "Donation Confirmed" : "Request Completed", description: "The emergency request status was updated." });
+    } catch (error) {
+      toast({ title: "Update Failed", description: error instanceof Error ? error.message : "Unable to update request.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const urgentRequests = requests.filter(r => r.urgency === "urgent" || r.urgency === "critical");
   const regularRequests = requests.filter(r => r.urgency === "regular");
 
   const getStatusBadgeColor = (stat: string) => {
     switch (stat) {
-      case "accepted": return "bg-green-500 hover:bg-green-600";
+      case "accepted":
+      case "confirmed":
+      case "completed": return "bg-green-500 hover:bg-green-600";
       case "rejected": return "bg-stone-500 hover:bg-stone-600";
       default: return "bg-yellow-500 hover:bg-yellow-600";
     }
@@ -224,6 +258,25 @@ export default function HospitalBloodRequestsPage() {
                       <XCircle className="h-4 w-4" /> Reject Request
                     </Button>
                   </>
+                ) : req.status === "accepted" && req.matchedDonorId ? (
+                  <>
+                    <p className="text-sm font-semibold text-green-600">Donor accepted: {req.matchedDonorName || "Matched donor"}</p>
+                    <Button
+                      onClick={() => updateEmergencyStatus(req.id, "confirmed")}
+                      disabled={loading}
+                      className="w-full md:w-36 bg-green-600 hover:bg-green-700 text-white"
+                    >
+                      Confirm Donation
+                    </Button>
+                  </>
+                ) : req.status === "confirmed" ? (
+                  <Button
+                    onClick={() => updateEmergencyStatus(req.id, "completed")}
+                    disabled={loading}
+                    className="w-full md:w-36 bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    Mark Completed
+                  </Button>
                 ) : req.status === "accepted" && req.appointmentDate ? (
                   <div className="text-right">
                     <p className="text-xs text-muted-foreground uppercase font-bold">Transfusion Scheduled</p>

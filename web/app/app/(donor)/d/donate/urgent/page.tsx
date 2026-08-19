@@ -45,7 +45,8 @@ import {
   where,
   Timestamp,
   updateDoc,
-  arrayUnion
+  arrayUnion,
+  runTransaction
 } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
 
@@ -60,6 +61,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { isDonorEligible, isBloodCompatible, rankDonors } from "@/lib/bloodMatching";
+import type { EmergencyRequest } from "@/types/emergency-request";
 
 export type HospitalRequest = {
   id: string,
@@ -122,6 +125,8 @@ export default function UrgentDonationsPage() {
   const [loading, setLoading] = useState(true);
   const [userLocation, setUserLocation] = useState<{ lat: number, lon: number } | null>(null);
   const [hospitalRequests, setHospitalRequests] = useState<HospitalRequest[]>([]);
+  const [emergencyRequests, setEmergencyRequests] = useState<EmergencyRequest[]>([]);
+  const [emergencyAction, setEmergencyAction] = useState<string | null>(null);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -220,6 +225,43 @@ export default function UrgentDonationsPage() {
     }
   };
 
+  const respondToEmergencyRequest = async (request: EmergencyRequest, response: "accepted" | "declined") => {
+    if (!db || !userId || !profile) return;
+    if (!isDonorEligible(profile) || !isBloodCompatible(profile.d_bloodgroup, request.bloodGroupNeeded)) {
+      alert("You are not eligible or compatible for this request.");
+      return;
+    }
+
+    setEmergencyAction(`${request.id}:${response}`);
+    try {
+      const requestRef = doc(db, "patient-requests", request.id);
+      await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(requestRef);
+        if (!snapshot.exists()) throw new Error("Request no longer exists.");
+        const current = snapshot.data() as EmergencyRequest & { donorDeclines?: string[] };
+        if (response === "accepted" && current.status !== "matching") {
+          throw new Error("This request has already been claimed.");
+        }
+        if (response === "declined") {
+          transaction.update(requestRef, { donorDeclines: arrayUnion(userId) });
+          return;
+        }
+        transaction.update(requestRef, {
+          status: "accepted",
+          matchedDonorId: userId,
+          matchedDonorName: profile.d_name || "Eligible donor",
+          donorResponse: "accepted",
+          donorAcceptedAt: Timestamp.now(),
+        });
+      });
+      setEmergencyRequests((previous) => previous.filter((item) => item.id !== request.id));
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Unable to update this request.");
+    } finally {
+      setEmergencyAction(null);
+    }
+  };
+
   // Fetch user profile
   useEffect(() => {
     if (userId && role === "donor") {
@@ -234,6 +276,27 @@ export default function UrgentDonationsPage() {
       fetchDonorData();
     }
   }, [userId, role]);
+
+  useEffect(() => {
+    if (!userId || !db || !profile) return;
+    const fetchEmergencyRequests = async () => {
+      try {
+        const snapshot = await getDocs(query(collection(db, "patient-requests"), where("status", "==", "matching")));
+        const candidates = snapshot.docs
+          .map((item) => ({ id: item.id, ...item.data() } as EmergencyRequest & { donorDeclines?: string[] }))
+          .filter((item) => !item.donorDeclines?.includes(userId))
+          .filter((item) => isBloodCompatible(profile.d_bloodgroup, item.bloodGroupNeeded) && isDonorEligible(profile));
+        const ranked = rankDonors(
+          { bloodGroupNeeded: profile.d_bloodgroup, targetHospitalCity: profile.d_city },
+          [{ id: userId, profile }],
+        );
+        setEmergencyRequests(ranked.length ? candidates : []);
+      } catch (error) {
+        console.error("Error loading emergency matches:", error);
+      }
+    };
+    fetchEmergencyRequests();
+  }, [userId, profile]);
 
   // Get user location and fetch hospital requests
   useEffect(() => {
@@ -494,6 +557,41 @@ export default function UrgentDonationsPage() {
 
       <ContentLayout title="Urgent Donation Requests">
         <div className="w-full">
+          <Card className="mb-8 border-red-500/30">
+            <CardHeader>
+              <h2 className="text-xl font-bold">Emergency matches for you</h2>
+              <p className="text-sm text-muted-foreground">Compatible requests are filtered by availability and prototype eligibility rules.</p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {emergencyRequests.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No compatible emergency requests right now.</p>
+              ) : emergencyRequests.map((request) => (
+                <div key={request.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-semibold">{request.targetHospitalName || "Partner hospital"}</p>
+                    <p className="text-sm text-muted-foreground">{request.bloodGroupNeeded} · {request.bloodQtyNeeded} unit(s) · {request.urgency}</p>
+                    <p className="text-xs text-muted-foreground">Patient identity is hidden until hospital confirmation.</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      className="bg-green-600 text-white hover:bg-green-700"
+                      disabled={!!emergencyAction}
+                      onClick={() => respondToEmergencyRequest(request, "accepted")}
+                    >
+                      {emergencyAction === `${request.id}:accepted` ? "Accepting..." : "Accept"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={!!emergencyAction}
+                      onClick={() => respondToEmergencyRequest(request, "declined")}
+                    >
+                      {emergencyAction === `${request.id}:declined` ? "Declining..." : "Decline"}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
           <div className="max-w-6xl px-4 py-6">
             <h1 className="text-3xl font-bold text-red-500 mb-4">🚨 Urgent Blood Requests from Hospitals</h1>
             <p className="text-md text-gray-700 dark:text-gray-300 mb-3">

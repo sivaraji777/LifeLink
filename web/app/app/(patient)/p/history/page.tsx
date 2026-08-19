@@ -71,7 +71,10 @@ export default function HistoryPage() {
 
   const getStatusBadgeColor = (stat: string) => {
     switch (stat) {
-      case "accepted": return "bg-green-500 hover:bg-green-600";
+      case "accepted":
+      case "confirmed":
+      case "completed": return "bg-green-500 hover:bg-green-600";
+      case "matching": return "bg-yellow-500 hover:bg-yellow-600";
       case "rejected": return "bg-stone-500 hover:bg-stone-600";
       default: return "bg-blue-500 hover:bg-blue-600";
     }
@@ -109,7 +112,7 @@ export default function HistoryPage() {
           <>
             {currentHistory.map((item) => (
               <Card key={item.id} className="relative overflow-hidden hover:shadow-md transition rounded-2xl">
-                <div className={`absolute top-0 bottom-0 left-0 w-1.5 ${item.status === "accepted" ? "bg-green-500" : "bg-stone-500"}`} />
+                <div className={`absolute top-0 bottom-0 left-0 w-1.5 ${["accepted", "confirmed", "completed"].includes(item.status) ? "bg-green-500" : "bg-stone-500"}`} />
 
                 <CardContent className="p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div className="space-y-2">
@@ -134,11 +137,11 @@ export default function HistoryPage() {
                   </div>
 
                   <div className="shrink-0 w-full sm:w-auto flex items-center gap-2.5 p-3 rounded-xl bg-muted/30 border border-border/40">
-                    {item.status === "accepted" ? (
+                    {["accepted", "confirmed", "completed"].includes(item.status) ? (
                       <>
                         <CheckCircle2 className="h-7 w-7 text-green-500" />
                         <div>
-                          <p className="text-xs text-muted-foreground uppercase font-bold">Transfused / Scheduled</p>
+                          <p className="text-xs text-muted-foreground uppercase font-bold">{item.status}</p>
                           <p className="text-sm font-bold text-foreground">{item.appointmentDate}</p>
                         </div>
                       </>
