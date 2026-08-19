@@ -34,7 +34,7 @@ export default function PrivacyPage() {
 
             <h3>Introduction</h3>
 
-            <p>Welcome to <strong>DonorSync</strong>. Your privacy is important to us. This Privacy Policy explains how we collect, use, and protect your information.</p>
+            <p>Welcome to <strong>{APP_CONFIG.appName}</strong>. Your privacy is important to us. This Privacy Policy explains how we collect, use, and protect your information.</p>
 
             <h3>Information We Collect</h3>
 
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
 
             <h3>Introduction</h3>
 
-            <p>At <strong>DonorSync</strong>, we are committed to protecting user data. This policy explains how long we retain user information and when it is deleted.</p>
+            <p>At <strong>{APP_CONFIG.appName}</strong>, we are committed to protecting user data. This policy explains how long we retain user information and when it is deleted.</p>
 
             <h3>Data We Retain</h3>
 
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
 
             <h3>General Information</h3>
 
-            <p><strong>DonorSync</strong> is a platform that facilitates connections between blood donors, hospitals, and recipients. We do not directly collect, test, or distribute blood.</p>
+            <p><strong>{APP_CONFIG.appName}</strong> is a platform that facilitates connections between blood donors, hospitals, and recipients. We do not directly collect, test, or distribute blood.</p>
 
             <h3>Medical Disclaimer</h3>
 

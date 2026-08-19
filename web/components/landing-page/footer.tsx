@@ -177,7 +177,7 @@ export default function FooterSection({
   ],
   socialMedia = [
     {
-      name: "GitHub", href: "https://github.com/saad2134/donor-sync",
+      name: "GitHub", href: APP_CONFIG.githubUrl,
       icon: undefined
     },
     {
@@ -234,7 +234,7 @@ export default function FooterSection({
                       Follow Us
                     </h4> */}
                     <div className="flex items-center gap-4">
-                      {socialMedia.map((social, index) => (
+                      {socialMedia.filter((social) => Boolean(social.href)).map((social, index) => (
                         <Link
                           href={social.href}
                           key={index}

@@ -7,6 +7,7 @@ import {
   LucideIcon, Tent, HandCoins,
   AlertCircle
 } from "lucide-react";
+import { APP_CONFIG } from "@/config/CORE_CONFIG";
 
 type Submenu = {
   href: string;
@@ -116,7 +117,7 @@ export function getMenuList(pathname: string, role: "guest" | "admin" | "removed
           },
           {
             href: "/app/o/syncbot",
-            label: "Chat with Syncbot",
+            label: APP_CONFIG.assistantName,
             icon: BotMessageSquare
           }
         ]
@@ -322,7 +323,7 @@ export function getMenuList(pathname: string, role: "guest" | "admin" | "removed
           },
           {
             href: "/app/h/syncbot",
-            label: "Chat with Syncbot",
+            label: APP_CONFIG.assistantName,
             icon: BotMessageSquare
           }
         ]
@@ -422,7 +423,7 @@ export function getMenuList(pathname: string, role: "guest" | "admin" | "removed
           },
           {
             href: "/app/p/syncbot",
-            label: "Chat with Syncbot",
+            label: APP_CONFIG.assistantName,
             icon: BotMessageSquare
           }
         ]
@@ -509,7 +510,7 @@ export function getMenuList(pathname: string, role: "guest" | "admin" | "removed
           },
           {
             href: "/app/d/syncbot",
-            label: "Chat with Syncbot",
+            label: APP_CONFIG.assistantName,
             icon: BotMessageSquare
           }
         ]

@@ -51,7 +51,7 @@ const services: Service[] = [
     },
   },
   {
-    name: 'Syncbot Chatbot',
+    name: 'LifeLink Assistant',
     check: async () => {
       try {
         const res = await fetch('https://generativelanguage.googleapis.com', { method: 'HEAD', signal: AbortSignal.timeout(8000) });

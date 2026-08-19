@@ -1,10 +1,12 @@
 // src/app/config.ts
 export const APP_CONFIG = {
-  appName: "DonorSync",
-  appDescription: "A comprehensive open-source web-based platform that connects blood donors directly with hospitals, and hospitals with patients, and even NGOs ensuring quick and efficient blood donation.",
+  appName: "LifeLink",
+  appDescription: "A real-time emergency blood matching platform that connects patients and hospitals with nearby eligible blood donors.",
   version: "v1.1.0 alpha",
   last_updated_legal: "19th December 2025",
   getStartedUrl: "/login",
+  githubUrl: "",
+  assistantName: "LifeLink Assistant",
   contacts: {
     email: "mailto:reach.saad@outlook.com",
     phone: "tel:",
@@ -17,7 +19,7 @@ export const FAQ_CONFIG = {
     {
       question: `What is ${APP_CONFIG.appName}?`,
       answer:
-        "It is a platform that connects blood donors with hospitals, allowing efficient blood donation and management.",
+        "It is a real-time emergency blood matching platform that connects patients and hospitals with nearby eligible blood donors.",
     },
     {
       question: "Who can use this platform?",

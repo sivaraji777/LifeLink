@@ -11,13 +11,14 @@ import axios from "axios";
 import ReactMarkdown from "react-markdown";
 
 import { useUser } from "@/context/UserContext";
+import { APP_CONFIG } from "@/config/CORE_CONFIG";
 
 export default function UrgentDonationsPage() {
   const { userId, role, device } = useUser();
 
   if (!device) {
     return (
-      <ContentLayout title="Chat with Syncbot">
+      <ContentLayout title={APP_CONFIG.assistantName}>
         <div className="flex h-full items-center justify-center">
           <Loader2 className="animate-spin" />
         </div>
@@ -61,7 +62,7 @@ export default function UrgentDonationsPage() {
   };
 
   return (
-    <ContentLayout title="Chat with Syncbot">
+    <ContentLayout title={APP_CONFIG.assistantName}>
       <div className="flex flex-col h-full p-4 bg-background text-foreground rounded-md">
         <ScrollArea className="flex-1 border rounded-md p-4 overflow-auto bg-muted dark:bg-muted/50">
           {messages.map((msg, index) => (

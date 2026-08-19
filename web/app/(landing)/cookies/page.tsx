@@ -30,7 +30,7 @@ export default function CookiesPage() {
 
             <h2>Introduction</h2>
 
-            <p>Welcome to <strong>DonorSync</strong>. This Cookie Policy outlines how we use cookies and similar tracking technologies to enhance user experience, ensure security, and improve our services.</p>
+            <p>Welcome to <strong>{APP_CONFIG.appName}</strong>. This Cookie Policy outlines how we use cookies and similar tracking technologies to enhance user experience, ensure security, and improve our services.</p>
 
             <h2>What Are Cookies?</h2>
 

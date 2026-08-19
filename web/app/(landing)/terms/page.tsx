@@ -30,7 +30,7 @@ export default function TermsPage() {
 
             <h2>Introduction</h2>
 
-            <p>Welcome to <strong>DonorSync</strong>. By using our platform, you agree to the following terms and conditions. Please read them carefully.</p>
+            <p>Welcome to <strong>{APP_CONFIG.appName}</strong>. By using our platform, you agree to the following terms and conditions. Please read them carefully.</p>
 
             <h2>User Responsibilities</h2>
 

@@ -91,7 +91,7 @@ export default function Contact() {
                   </div>
                   <h3 className="text-xl font-bold">Partnerships &amp; Drives</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    Want to coordinate blood donation drives or integrate DonorSync features into your non-profit/NGO portal? Reach out to collaborate!
+                    Want to coordinate blood donation drives or integrate {APP_CONFIG.appName} features into your non-profit/NGO portal? Reach out to collaborate!
                   </p>
                 </CardContent>
               </Card>

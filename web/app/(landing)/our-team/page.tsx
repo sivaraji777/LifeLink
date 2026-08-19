@@ -62,7 +62,7 @@ export default function TeamPage() {
               Meet The Team
             </Badge>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight bg-gradient-to-r from-foreground via-foreground/90 to-foreground/75 bg-clip-text text-transparent">
-              The Team Behind <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">DonorSync</span>
+              The Team Behind <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">{APP_CONFIG.appName}</span>
             </h1>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               We started as a passionate group of students and developers participating in GDG hackathons, motivated by the dream of saving lives using technology.

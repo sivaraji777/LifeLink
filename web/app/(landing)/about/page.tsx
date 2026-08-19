@@ -50,7 +50,7 @@ export default function AboutPage() {
               Eliminating Delays in <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Emergency Blood</span> Access
             </h1>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              <strong>DonorSync</strong> is a digital ecosystem built to bridge the critical gap between blood donors, hospitals, and blood banks. By enabling real-time requests and proximity matching, we make blood donation instant, reliable, and life-saving.
+              <strong>{APP_CONFIG.appName}</strong> is a digital ecosystem built to bridge the critical gap between blood donors, hospitals, and blood banks. By enabling real-time requests and proximity matching, we make blood donation instant, reliable, and life-saving.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button size="lg" className="h-12 px-8 text-base font-medium shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300" asChild>

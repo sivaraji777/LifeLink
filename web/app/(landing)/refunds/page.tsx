@@ -30,7 +30,7 @@ export default function RefundPolicyPage() {
 
             <h2>Introduction</h2>
 
-            <p>At <strong>DonorSync</strong>, we strive to provide a seamless experience and keep things as accessible to the people in need as possible. This Refund Policy outlines the conditions for refunds (if applicable).</p>
+            <p>At <strong>{APP_CONFIG.appName}</strong>, we strive to provide a seamless experience and keep things as accessible to the people in need as possible. This Refund Policy outlines the conditions for refunds (if applicable).</p>
 
             <h2>Refund Eligibility</h2>
 
